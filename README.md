@@ -992,7 +992,8 @@ document_id,set,question,answer1,answer2,question_tokenized,answer1_tokenized,an
     "sha256": "e0940097974033f5931509e864c798f5f44f6588af27356cca366cc51fca836a",
     "id": "19673aca",
     "lang": "ru"
-  },
+  }
+]
 ```
 
 
