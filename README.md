@@ -1,5 +1,47 @@
-# awesome-question-answering-dataset [![Awesome](https://cdn.rawgit.com/sindresorhus/awesome/d7305f38d29fed78fa85652e3a63e154dd8e8829/media/badge.svg)](https://github.com/sindresorhus/awesome)
-A list of awesome question answering dataset
+# Question answering datasets
+
+Choose by language and the form of the expected answer. The examples below
+show different file formats. Check each provider's terms before downloading
+or redistributing a dataset. The CC0 dedication at the end applies to the list.
+
+## Start with a development set
+
+| Dataset and language | What to predict | Files | Terms from the provider |
+| --- | --- | --- | --- |
+| [DRCD](https://github.com/DRCKnowledgeTeam/DRCD) · Traditional Chinese 繁體中文 | A span of the original paragraph, with a character offset | [DRCD_dev.json](https://raw.githubusercontent.com/DRCKnowledgeTeam/DRCD/b944790de5af02c5fbb7cd9cb1473d27d169eebf/DRCD_dev.json) · [train](https://raw.githubusercontent.com/DRCKnowledgeTeam/DRCD/b944790de5af02c5fbb7cd9cb1473d27d169eebf/DRCD_training.json) | [CC BY-SA 3.0](https://github.com/DRCKnowledgeTeam/DRCD/blob/b944790de5af02c5fbb7cd9cb1473d27d169eebf/README.md) |
+| [CMRC2018](https://github.com/ymcui/cmrc2018) · Simplified Chinese 简体中文 | A span with multiple reference answers | [HFL validation Parquet](https://huggingface.co/datasets/hfl/cmrc2018/resolve/137f2c45a24275fb68f6961c4d357f46288886aa/data/validation-00000-of-00001.parquet) · [train](https://huggingface.co/datasets/hfl/cmrc2018/resolve/137f2c45a24275fb68f6961c4d357f46288886aa/data/train-00000-of-00001.parquet) | [CC BY-SA 4.0](https://huggingface.co/datasets/hfl/cmrc2018) |
+| [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) · English | A span or no answer. An empty `answers` list is expected for unanswerable dev questions. | [dev-v2.0.json](https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json) · [train](https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v2.0.json) | [CC BY-SA 4.0](https://rajpurkar.github.io/SQuAD-explorer/) |
+| [RACE](https://www.cs.cmu.edu/~glai1/data/race/) · English | Choose a letter among four options for each question | [RACE.tar.gz](https://www.cs.cmu.edu/~glai1/data/race/RACE.tar.gz) contains train, dev and test by school level | [Non-commercial research only, read the full terms](https://www.cs.cmu.edu/~glai1/data/race/) |
+| [C³](https://dataset.org/c3/) · Simplified Chinese 简体中文 | Choose an answer from the candidate texts | [Dialogue dev](https://raw.githubusercontent.com/nlpdata/c3/1f41682ebb684d63afe7c583c8f38e137fc8a826/data/c3-d-dev.json) · [mixed and dialogue splits](https://github.com/nlpdata/c3/tree/1f41682ebb684d63afe7c583c8f38e137fc8a826/data) | [Non-commercial research only](https://github.com/nlpdata/c3/blob/1f41682ebb684d63afe7c583c8f38e137fc8a826/license.txt) |
+
+### Check span offsets before tokenization
+
+Download one of the first three development files. From a checkout, run
+the [offline checker](examples/check_spans.py) against that file.
+
+```sh
+python3 examples/check_spans.py DRCD_dev.json
+python3 examples/check_spans.py dev-v2.0.json
+# For Parquet only, install pyarrow in your Python environment.
+python3 examples/check_spans.py validation-00000-of-00001.parquet
+```
+
+It compares `context[start:start + len(text)]` with each annotated answer
+before Unicode normalization or Chinese script conversion. It reports the
+file's SHA-256, counts and a few question IDs. Exit 0 means all supplied
+offsets match, 1 flags offsets for review and 2 signals a file or format error.
+It never modifies a record.
+
+| Development file linked above | Questions | Empty answer lists | Annotated spans | Negative starts | Other mismatches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DRCD 1.3 | 3,524 | 0 | 7,048 | 0 | 0 |
+| SQuAD 2.0 | 11,873 | 5,945 | 20,302 | 0 | 0 |
+| CMRC2018, HFL revision `137f2c45` | 3,219 | 0 | 9,657 | 193 | 17 |
+
+In this CMRC2018 validation file 183 questions have at least one offset
+to review. These are literal substring checks on that snapshot. They cannot
+establish answer quality. Repeated phrases can have several valid positions,
+so avoid replacing the supplied offset with the first match automatically.
 
 ## Type of Dataset
 
@@ -136,7 +178,7 @@ OPTION to discuss a design idea that she has for business cards 0
  ]
 }
 ```   
--   [RACE - Eng](http://www.cs.cmu.edu/~glai1/data/race/)
+-   [RACE - Eng](https://www.cs.cmu.edu/~glai1/data/race/)
 ```   
 {
  "answers": [
@@ -360,39 +402,36 @@ relapse (sem type=problem, cui=C0035020)
 ```   
 
 ### Span Based
--   [SQuAD - Eng](https://rajpurkar.github.io/SQuAD-explorer/)  
-```   
+-   [SQuAD - Eng](https://rajpurkar.github.io/SQuAD-explorer/)
+
+Synthetic example with a supported answer and an unanswerable question.
+
+```json
 {
   "version": "v2.0",
   "data": [
     {
-      "title": "Normans",
-      "context": "The Norman dynasty had a major political, cultural and military impact on medieval Europe and even the Near East. The Normans were famed for their martial spirit and eventually for their Christian piety, becoming exponents of the Catholic orthodoxy into which they assimilated. They adopted the Gallo-Romance language of the Frankish land they settled, their dialect becoming known as Norman, Normaund or Norman French, an important literary language. The Duchy of Normandy, which they formed by treaty with the French crown, was a great fief of medieval France, and under Richard I of Normandy was forged into a cohesive and formidable principality in feudal tenure. The Normans are noted both for their culture, such as their unique Romanesque architecture and musical traditions, and for their significant military accomplishments and innovations. Norman adventurers founded the Kingdom of Sicily under Roger II after conquering southern Italy on the Saracens and Byzantines, and an expedition on behalf of their duke, William the Conqueror, led to the Norman conquest of England at the Battle of Hastings in 1066. Norman cultural and military influence spread from these new European centres to the Crusader states of the Near East, where their prince Bohemond I founded the Principality of Antioch in the Levant, to Scotland and Wales in Great Britain, to Ireland, and to the coasts of north Africa and the Canary Islands.",
+      "title": "Toy passage",
       "paragraphs": [
         {
+          "context": "Mina lives in Taipei.",
           "qas": [
             {
-              "question": "In what country is Normandy located?",
-              "id": "56ddde6b9a695914005b9628",
+              "id": "demo-1",
+              "question": "Where does Mina live?",
               "answers": [
                 {
-                  "text": "France",
-                  "answer_start": 159
-                },
-                {
-                  "text": "France",
-                  "answer_start": 159
-                },
-                {
-                  "text": "France",
-                  "answer_start": 159
-                },
-                {
-                  "text": "France",
-                  "answer_start": 159
+                  "text": "Taipei",
+                  "answer_start": 14
                 }
               ],
               "is_impossible": false
+            },
+            {
+              "id": "demo-2",
+              "question": "When did Mina move?",
+              "answers": [],
+              "is_impossible": true
             }
           ]
         }
@@ -400,7 +439,7 @@ relapse (sem type=problem, cui=C0035020)
     }
   ]
 }
-```   
+```
 -   [NewsQA - Eng](https://datasets.maluuba.com/NewsQA)  
 ```   
 {
@@ -457,13 +496,18 @@ relapse (sem type=problem, cui=C0035020)
     "version": "1"
 }
 ```   
--   [CMRC2018 - Simplified-Chi](https://hfl-rc.github.io/cmrc2018/task/)  
-```   
+-   [CMRC2018 - Simplified-Chi](https://github.com/ymcui/cmrc2018)
+
+Legacy trial JSON. The HFL Parquet split above stores one question per row
+with `context`, `question`, `id` and parallel `answers.text` and
+`answers.answer_start` arrays.
+
+```json
 [
     {
-        "title": "傻钱策略"
-        "context_id": "TRIAL_0"
-        "context_text": "工商协进会报告，12月消费者信心上升到78.1，明显高于11月的72。另据《华尔街日报》报道，2013年是1995年以来美国股市表现最好的一年。这一年里，投资美国股市的明智做法是追着“傻钱”跑。所谓的“傻钱”策略，其实就是买入并持有美国股票这样的普通组合。这个策略要比对冲基金和其它专业投资者使用的更为复杂的投资方法效果好得多。"
+        "title": "傻钱策略",
+        "context_id": "TRIAL_0",
+        "context_text": "工商协进会报告，12月消费者信心上升到78.1，明显高于11月的72。另据《华尔街日报》报道，2013年是1995年以来美国股市表现最好的一年。这一年里，投资美国股市的明智做法是追着“傻钱”跑。所谓的“傻钱”策略，其实就是买入并持有美国股票这样的普通组合。这个策略要比对冲基金和其它专业投资者使用的更为复杂的投资方法效果好得多。",
         "qas":[
                 {
                 "query_id": "TRIAL_0_QUERY_0",
@@ -495,8 +539,8 @@ relapse (sem type=problem, cui=C0035020)
             ]
     }
 ]
-```   
--   [DRCD - Traditional-Chi](https://github.com/DRCSolutionService/DRCD)  
+```
+-   [DRCD - Traditional-Chi](https://github.com/DRCKnowledgeTeam/DRCD)
 ```   
 {
 "version": "1.3",
@@ -824,6 +868,9 @@ document_id,set,question,answer1,answer2,question_tokenized,answer1_tokenized,an
 }
 ```   
 -   [MRQA - Eng(Multi-Dataset)](https://github.com/mrqa/MRQA-Shared-Task-2019)
+
+Schema sketch with placeholders and omitted records.
+
 ```   
 {
   "header": {
@@ -967,7 +1014,10 @@ document_id,set,question,answer1,answer2,question_tokenized,answer1_tokenized,an
 ```   
 
 ### User log
--   [MSMARCO - Eng](http://www.msmarco.org/) 
+-   [MSMARCO - Eng](http://www.msmarco.org/)
+
+Abbreviated record with passages omitted.
+
 ```   
 {
 	"answers":["A corporation is a company or group of people authorized to act as a single entity and recognized as such in law."],
@@ -1047,6 +1097,9 @@ document_id,set,question,answer1,answer2,question_tokenized,answer1_tokenized,an
 }
 ```   
 -   [MiningZhiDaoQACorpus - Simplified-Chi](https://github.com/liuhuanyong/MiningZhiDaoQACorpus)
+
+MongoDB document with an ObjectId.
+
 ```   
  {
         "_id" : ObjectId("5d36e599bc54f451543da02b"),
@@ -1439,6 +1492,9 @@ select ?y where { <成败一知己，生死两妇人> <主要人物> ?x . ?x <�
 "垓下破 项羽"	"潍水杀 龙且"	"虏魏"	"下燕"	"破代"	"平赵"	"定齐"
 ```    
 -   [Topical-Chat - Eng](https://github.com/alexa/alexa-prize-topical-chat-dataset/)
+
+Schema sketch with placeholders and inline comments.
+
 ```
 {
 <conversation_id>: {
@@ -1495,9 +1551,11 @@ select ?y where { <成败一知己，生死两妇人> <主要人物> ?x . ?x <�
 ```
 -----
 ### Contributing
-Have anything in mind that you think is awesome and would fit in this list? Feel free to send a [pull request](https://github.com/voidful/awesome-reading-comprehension-dataset). 
+
+Include the language, answer type, provider link, terms and a minimal sample
+in your [pull request](https://github.com/voidful/awesome-question-answering-dataset/pulls).
 
 -----
 ## License
 
-[![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)](http://creativecommons.org/publicdomain/zero/1.0/)
+[![CC0](https://i.creativecommons.org/p/zero/1.0/88x31.png)](https://creativecommons.org/publicdomain/zero/1.0/)
