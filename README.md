@@ -4,6 +4,8 @@ Choose by language and the form of the expected answer. The examples below
 show different file formats. Check each provider's terms before downloading
 or redistributing a dataset. The CC0 dedication at the end applies to the list.
 
+[Local examples](examples) show the record layouts. Check the linked provider terms before downloading a dataset.
+
 ## Start with a development set
 
 | Dataset and language | What to predict | Files | Terms from the provider |
